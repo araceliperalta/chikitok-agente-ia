@@ -103,4 +103,11 @@ d) la herramienta falla o no devuelve información.
 
 ### Capturas
 
-Ver carpeta [`capturas/`](capturas/).
+| Captura | Qué muestra |
+|---|---|
+| ![](capturas/01_canvas.png) | **Canvas**: Chat Trigger → AI Agent (Model + Tool laterales) → Gmail → Respuesta. Sin If/Switch antes del agente. |
+| ![](capturas/02_ejecucion_51_usa_herramienta.png) | **#51**: el agente llamó a `consultar_agenda_chikitok` (ver `intermediateSteps` y el Log: Model → Tool → Model). |
+| ![](capturas/03_ejecucion_52_sin_herramienta.png) | **#52**: saludo; `intermediateSteps` vacío, el agente decidió no usar la herramienta. |
+| ![](capturas/04_tool_google_sheets.png) | **Tool**: descripción manual, operación *Get Row(s)*, filtro `estado = publicado` y los 7 eventos que devuelve. |
+| ![](capturas/05_gmail_log_con_herramienta.png) | **Log de observabilidad (#51)**: herramienta usada, llamada, resultado y respuesta final. |
+| ![](capturas/06_gmail_log_sin_herramienta.png) | **Log de observabilidad (#52)**: "sin herramientas". |

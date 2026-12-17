@@ -35,7 +35,9 @@
           "returnIntermediateSteps": true,
           "enableStreaming": false
         }
-      }
+      },
+      "notes": "Modo: Tools Agent (en AI Agent v3 es el modo por defecto, ciclo ReAct). Guardrail: Max Iterations = 6. Return Intermediate Steps = activado para el log.",
+      "notesInFlow": true
     },
     {
       "id": "3a72756c-e416-479e-b935-fb9556950d5f",
