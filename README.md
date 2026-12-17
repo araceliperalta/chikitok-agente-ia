@@ -5,7 +5,7 @@ Proyecto integrador de **Araceli Peralta**. Un solo agente que crece módulo a m
 | Hito | Archivo | Estado |
 |---|---|---|
 | **M1 · Agente base** | [`checkpoint1_araceli_peralta.json`](checkpoint1_araceli_peralta.json) | ✅ Entregado |
-| M2 · Multi-agente | — | Pendiente |
+| **M2 · Multi-agente** (Manager-Worker) | [`modulo2/`](modulo2/) · PDF entregado en la plataforma | ✅ Entregado |
 | M3 · Memoria | — | Pendiente |
 | M4 · Integraciones | — | Pendiente |
 | M5 · RAG | — | Pendiente |

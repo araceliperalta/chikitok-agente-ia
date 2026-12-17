@@ -1,0 +1,275 @@
+{
+  "name": "ChikiTok – Worker 2: Aportes (sub-workflow)",
+  "nodes": [
+    {
+      "id": "777bdbe2-4670-40c7-8ee7-0ad549863819",
+      "name": "Execute Workflow Trigger – Contrato de entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "texto_evento",
+              "type": "string"
+            },
+            {
+              "name": "sesion",
+              "type": "string"
+            },
+            {
+              "name": "fecha_hoy",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6c6a3358-3fa0-4a28-be41-c61553fcda32",
+      "name": "If – ¿Aporte con datos mínimos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ String($json.texto_evento ?? \"\").trim().length }}",
+              "rightValue": 25,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5663300c-57e2-46d1-92e8-14f7e4592d10",
+      "name": "Google Sheets – Registrar aporte",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        500,
+        200
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "REEMPLAZA_CON_ID_DE_TU_GOOGLE_SHEET",
+          "cachedResultName": "ChikiTok – Agenda"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Aportes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $now.toMillis() }}",
+            "recibido": "={{ $json.fecha_hoy }}",
+            "enviado_por": "=Chat · sesión {{ String($json.sesion).slice(-8) }}",
+            "mensaje": "={{ $json.texto_evento }}",
+            "estado": "nuevo"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recibido",
+              "displayName": "recibido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "enviado_por",
+              "displayName": "enviado_por",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "76f2a397-e943-4100-90fc-336699e3cccf",
+      "name": "Contrato de salida – datos incompletos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        460
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ status: \"success\", worker: \"aportes\", data: { estado: \"incompleto\", respuesta: \"¡Gracias por compartir! 🙌 Para registrarlo necesito: nombre del evento, fecha exacta, hora, lugar y precio.\" }, message: \"\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "57c50515-83a2-41f5-a274-141713e1baf8",
+      "name": "Contrato de salida – success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        100
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ status: \"success\", worker: \"aportes\", data: { id_aporte: String($json.id), estado: \"nuevo\", respuesta: \"¡Gracias por compartir el evento! 🎉 Ya quedó registrado y el equipo de ChikiTok lo revisa antes de publicarlo.\" }, message: \"\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "6d2e5ebf-7824-45b8-b91f-da4dee40e39e",
+      "name": "Contrato de salida – error (contingencia)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ status: \"error\", worker: \"aportes\", data: {}, message: \"No se pudo guardar el aporte en Google Sheets: \" + ($json.error?.message ?? $json.error ?? \"error desconocido\") }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "b9f251d4-a1b8-4de2-9f06-a54358bd3b6a",
+      "name": "Sticky Note b9f251d4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        0
+      ],
+      "parameters": {
+        "content": "## Worker 2 · Aportes\nTarea única: registrar en la hoja Aportes un evento que comparte un usuario.\nEntrada: texto_evento, sesion, fecha_hoy.\nSalida: {status, worker, data:{id_aporte, estado, respuesta}, message}.\nSi Google Sheets falla (2 intentos), devuelve status \"error\" con el motivo.",
+        "color": 4,
+        "width": 928,
+        "height": 592
+      }
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger – Contrato de entrada": {
+      "main": [
+        [
+          {
+            "node": "If – ¿Aporte con datos mínimos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If – ¿Aporte con datos mínimos?": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets – Registrar aporte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato de salida – datos incompletos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets – Registrar aporte": {
+      "main": [
+        [
+          {
+            "node": "Contrato de salida – success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato de salida – error (contingencia)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Mexico_City",
+    "executionOrder": "v1",
+    "executionTimeout": 60
+  },
+  "pinData": {}
+}
